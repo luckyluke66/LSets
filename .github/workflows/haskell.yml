@@ -2,41 +2,115 @@ name: Haskell CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-  build:
-
+  test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ghc: ['8.10.7', '9.10.3']
 
     steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-haskell@v1
-      with:
-        ghc-version: '8.10.3'
-        cabal-version: '3.2'
+      - uses: actions/checkout@v4
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: ${{ matrix.ghc }}
+          cabal-version: '3.14.2.0'
 
-    - name: Cache
-      uses: actions/cache@v3
-      env:
-        cache-name: cache-cabal
-      with:
-        path: ~/.cabal
-        key: ${{ runner.os }}-build-${{ env.cache-name }}-${{ hashFiles('**/*.cabal') }}-${{ hashFiles('**/cabal.project') }}
-        restore-keys: |
-          ${{ runner.os }}-build-${{ env.cache-name }}-
-          ${{ runner.os }}-build-
-          ${{ runner.os }}-
+      - run: cabal update
+      - run: cabal check
 
-    - name: Install dependencies
-      run: |
-        cabal update
-    - name: Build
-      run: cabal build
-    - name: Run tests
-      run: cabal test
+      - name: Test the source distribution
+        shell: bash
+        run: |
+          cabal sdist --output-directory=dist-release
+          archives=(dist-release/fuzzySets-*.tar.gz)
+          test "${#archives[@]}" -eq 1
+          unpack_dir=$(mktemp -d)
+          tar -xzf "${archives[0]}" -C "$unpack_dir"
+          cd "$unpack_dir"/fuzzySets-*
+          cabal build lib:fuzzySets
+          cabal test --test-show-details=direct
+          cabal haddock lib:fuzzySets
+
+      - name: Check the README quick start
+        if: matrix.ghc == '9.10.3'
+        shell: bash
+        run: |
+          {
+            printf ':set prompt ""\n'
+            awk '/^```haskell$/{example=1; next} /^```$/{example=0} example' README.md
+            printf ':quit\n'
+          } | cabal repl lib:fuzzySets --repl-options=-v0 | grep -Fx '[22,26]'
+
+      - name: Save the tested release tarball
+        if: github.event_name == 'push' && matrix.ghc == '9.10.3'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzzySets-sdist
+          path: dist-release/fuzzySets-*.tar.gz
+          if-no-files-found: error
+
+  draft-release:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Detect a Cabal version bump
+        id: version
+        shell: bash
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          version=$(awk 'tolower($1) == "version:" {print $2; exit}' fuzzySets.cabal)
+          if [[ "$BEFORE" == 0000000000000000000000000000000000000000 ]]; then
+            exit 0
+          fi
+          previous=$(git show "$BEFORE:fuzzySets.cabal" |
+            awk 'tolower($1) == "version:" {print $2}')
+          if [[ "$version" == "$previous" ]]; then
+            exit 0
+          fi
+          [[ "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        if: steps.version.outputs.value != ''
+        with:
+          name: fuzzySets-sdist
+          path: dist-release
+
+      - name: Create the draft GitHub release
+        if: steps.version.outputs.value != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          tag="v$VERSION"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "Release $tag already exists"
+            exit 0
+          fi
+          if tagged_commit=$(git rev-parse --verify "refs/tags/$tag^{commit}" 2>/dev/null) &&
+             [[ "$tagged_commit" != "$GITHUB_SHA" ]]; then
+            echo "::error::Tag $tag points to a different commit."
+            exit 1
+          fi
+          gh release create "$tag" "dist-release/fuzzySets-$VERSION.tar.gz" \
+            --target "$GITHUB_SHA" --draft --title "fuzzySets $VERSION" --generate-notes
