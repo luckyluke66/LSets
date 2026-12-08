@@ -62,7 +62,7 @@ generalizedFLCount :: (FuzzySet set a l, FuzzySet countSet Int l) => set -> coun
 generalizedFLCount set = mkFuzzySet f universeCounts
     where
         universeCounts = [0 .. universeCardinality set]
-        f k            = foldr (tnorm . negation . (`bracket` set)) top [1 .. universeCardinality set]
+        f k            = foldr (tnorm . negation . (`bracket` set)) top [k + 1 .. universeCardinality set]
 
 
 -- | Fuzzy "exactly" cardinality.

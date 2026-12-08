@@ -5,8 +5,7 @@ import Fuzzy.Sets.LSet (LSet, toList)
 import Fuzzy.Sets.Cardinality
 import Lattices.ResiduatedLattice (ResiduatedLattice)
 import FuzzySet
-import Data.List (maximumBy)
-import Data.Ord (comparing)
+import Data.List (foldl')
 
 -- | Defuzzify a fuzzy set using the center of gravity (centroid) method.
 --
@@ -28,12 +27,16 @@ centerOfGravityMod c set = if card == 0 then 0 else numer / card
 
 -- | Defuzzify by taking the midpoint of the maximum interval.
 --
--- For a non-empty set returns @(max + min) / 2@ based on the universe support.
+-- Returns the midpoint between the smallest and largest universe elements
+-- with maximal membership, or 0 for an empty universe.
 centerOfMaxima :: ResiduatedLattice l => LSet Double l -> Double
-centerOfMaxima set = (sup + inf) / 2
+centerOfMaxima set
+    | null pairs = 0
+    | otherwise = (maximum maxima + minimum maxima) / 2
     where
-        sup = maximum $ universe set
-        inf = minimum $ universe set
+        pairs = toList set
+        peak = maximum (map snd pairs)
+        maxima = [x | (x, degree) <- pairs, degree == peak]
 
 
 -- | Mean of maxima with a modifier function.
@@ -52,8 +55,10 @@ meanOfMaximaMod c set = if sizeUniverse == 0 then 0 else card / sizeUniverse
 -- If multiple elements have the same maximal degree, the first encountered is returned.
 -- For an empty set, returns 0.
 maxMembership :: ResiduatedLattice l => LSet Double l -> Double
-maxMembership set
-    | null pairs = 0
-    | otherwise  = fst $ maximumBy (comparing snd) pairs
+maxMembership set = case toList set of
+    [] -> 0
+    first:rest -> fst $ foldl' higher first rest
     where
-        pairs = toList set
+        higher best candidate
+            | snd candidate > snd best = candidate
+            | otherwise = best

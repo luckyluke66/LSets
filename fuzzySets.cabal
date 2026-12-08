@@ -87,6 +87,7 @@ test-suite test
         UnitIntervalStructuresTest
         Utils.Utils
         Fuzzy.Sets.LSetTest
+        Fuzzy.Sets.CardinalityTest
         Fuzzy.Sets.FuzzyCardinalityTest
         Fuzzy.Sets.MembershipFunctionsTest
         Fuzzy.Sets.PropertiesTest

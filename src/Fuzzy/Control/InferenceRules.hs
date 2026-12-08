@@ -51,7 +51,8 @@ scale alpha set =  setTnorm set (fromFunction (constant alpha) (universe set))
 -- Steps:
 --
 -- 1. Compute rule activation degree:
---    @alpha = member antecedent x@
+--    Combine the antecedent membership degrees at @x@ with the lattice
+--    t-norm. A rule with no antecedents fires at 'top'.
 --
 -- 2. Scale the consequent by this degree
 --
@@ -63,7 +64,7 @@ scale alpha set =  setTnorm set (fromFunction (constant alpha) (universe set))
 -- @
 evalRule:: (ResiduatedLattice l, Eq a, Eq b) => a -> Rule a b l -> LSet b l
 evalRule x (Rule ant cons) =
-    let alpha = member (aggregate ant) x
+    let alpha = foldr (tnorm . (`member` x)) top ant
     in scale alpha cons
 
 

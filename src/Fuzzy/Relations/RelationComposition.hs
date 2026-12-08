@@ -32,14 +32,13 @@ subproduct (LRelation r u) (LRelation s _) = LRelation composition u
 -- patient x has all symptoms of z
 superproduct :: (Eq a,ResiduatedLattice l) => LRelation a l -> LRelation a l -> LRelation a l
 superproduct (LRelation r u) (LRelation s _) = LRelation composition u
-    where composition (x, z) = foldr (/\) bot [r (x, y) <-- s (y, z) | y <- universe]
-          eq x y = r (x, y) <--> s (x, y)
+    where composition (x, z) = foldr (/\) top [r (x, y) <-- s (y, z) | y <- universe]
           universe = universeToList u
 
 
 -- | R 'square' S (x, z) - truth degree to which it is true that patient x has exactly the symptoms of z
 square :: (Eq a, ResiduatedLattice l) => LRelation a l -> LRelation a l -> LRelation a l
 square (LRelation r u) (LRelation s _) = LRelation composition u
-    where composition (x, z) = foldr (/\) bot [r (x, y) <--> s (y, z) | y <- universe]
+    where composition (x, z) = foldr (/\) top [r (x, y) <--> s (y, z) | y <- universe]
           universe = universeToList u
 

@@ -84,7 +84,10 @@ thresholdSigmaCount threshold set =
 0.0
 -}
 normalizedSigmaCount :: (FuzzySet set a l) => set -> l
-normalizedSigmaCount set = mkLattice $ sigmaCount set / fromIntegral (length $ universe set)
+normalizedSigmaCount set
+    | size == 0 = bot
+    | otherwise = mkLattice $ sigmaCount set / fromIntegral size
+    where size = universeCardinality set
 
 
 {- | A general modifier function that can be used to create specific modifier functions.

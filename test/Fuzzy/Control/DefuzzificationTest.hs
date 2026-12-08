@@ -25,8 +25,8 @@ defuzzificationTests = testGroup "Defuzzification Tests" [
         assertEqual "centroid correct" 1.8 (centerOfGravity sampleSet),
     testCase "centerOfGravity on empty set" $
         assertEqual "empty set yields 0" 0.0 (centerOfGravity emptySet),
-    testCase "centerOfMaxima uses universe bounds" $
-        assertEqual "midpoint between min and max" 1.5 (centerOfMaxima sampleSet),
+    testCase "centerOfMaxima uses the bounds of the maxima" $
+        assertEqual "unique maximum" 2.0 (centerOfMaxima sampleSet),
     testCase "meanOfMaximaMod with identity modifier" $
         assertEqual "normalized sigma count" 0.5 (meanOfMaximaMod id sampleSet),
     testCase "meanOfMaximaMod with alpha-cut modifier" $
