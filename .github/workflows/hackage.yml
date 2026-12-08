@@ -25,6 +25,7 @@ jobs:
         with:
           ghc-version: '9.10.3'
           cabal-version: '3.14.2.0'
+          cabal-update: 'false'
 
       - name: Build and test a candidate tarball
         if: github.event_name == 'workflow_dispatch'
