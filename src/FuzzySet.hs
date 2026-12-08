@@ -5,7 +5,7 @@ module FuzzySet where
 
 import Lattices.ResiduatedLattice
 import Lattices.UnitIntervalStructures.Lukasiewicz
-import qualified Data.List as SetOp(union, intersect)
+import qualified Data.List as SetOp(union, intersect, nub)
 
 -- | Common interface for fuzzy-set-like values.
 --
@@ -90,7 +90,7 @@ union set1 set2 = mkFuzzySet (\x -> f x \/ g x) u
 
 -- | 'union' over a list of sets.
 unions :: (FuzzySet set a l, Eq a) => [set] -> set
-unions sets@(set:_) = foldr union (mkUniversalSet (universe set)) sets
+unions = foldr union mkEmptySet
 
 
 {- | Fuzzy set intersection A intersection B. Universe of the new set is intersection of universes from A and B.
@@ -117,7 +117,8 @@ intersection set1 set2 = mkFuzzySet (\x ->  f x /\ g x) u
 
 -- | 'intersection' over a list of sets.
 intersections :: (FuzzySet set a l, Eq a) => [set] -> set
-intersections = foldr intersection mkEmptySet
+intersections [] = mkEmptySet
+intersections (set:sets) = foldl intersection set sets
 
 {- | Complement of a fuzzy set A'
 
@@ -202,6 +203,7 @@ filterMembership set pred =  mkFuzzySet h u
 
 
 {- | Modify the universe of a fuzzy set by applying a function to its elements.
+When multiple elements map to the same value, join their membership degrees.
 
 ==== __Examples__
 
@@ -211,10 +213,10 @@ filterMembership set pred =  mkFuzzySet h u
 [(2,0.2),(4,0.7)]
 -}
 mapU :: (FuzzySet set a l) => set -> (a -> a) -> set
-mapU set g = mkFuzzySet f u
+mapU set g = mkFuzzySet degree (SetOp.nub (map fst mapped))
     where
-        f = member set
-        u = map g (universe set)
+        mapped = [(g x, member set x) | x <- universe set]
+        degree y = foldr (\/) bot [value | (x, value) <- mapped, x == y]
 
 
 {- | Filter the universe of a fuzzy set based on a predicate.
