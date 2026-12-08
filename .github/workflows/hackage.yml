@@ -1,0 +1,75 @@
+name: Publish to Hackage
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hackage-${{ github.event.release.tag_name || github.ref }}
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && github.event.release.prerelease == false)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          persist-credentials: false
+
+      - uses: haskell-actions/setup@v2
+        with:
+          ghc-version: '9.10.3'
+          cabal-version: '3.14.2.0'
+
+      - name: Build and test a candidate tarball
+        if: github.event_name == 'workflow_dispatch'
+        id: candidate
+        shell: bash
+        run: |
+          cabal update
+          cabal check
+          cabal sdist --output-directory=dist-release
+          archives=(dist-release/fuzzySets-*.tar.gz)
+          test "${#archives[@]}" -eq 1
+          test -f "${archives[0]}"
+          unpack_dir=$(mktemp -d)
+          tar -xzf "${archives[0]}" -C "$unpack_dir"
+          (
+            cd "$unpack_dir"/fuzzySets-*
+            cabal test --test-show-details=direct
+          )
+          echo "path=${archives[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Download the tested release tarball
+        if: github.event_name == 'release'
+        id: tarball
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)+$ ]]
+          archive="fuzzySets-${TAG#v}.tar.gz"
+          gh release download "$TAG" --pattern "$archive"
+          echo "path=$archive" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Hackage
+        shell: bash
+        env:
+          HACKAGE_TOKEN: ${{ secrets.HACKAGE_TOKEN }}
+          TARBALL: ${{ steps.candidate.outputs.path || steps.tarball.outputs.path }}
+        run: |
+          if [[ -z "$HACKAGE_TOKEN" ]]; then
+            echo "::error::Set the HACKAGE_TOKEN GitHub Actions secret before publishing."
+            exit 1
+          fi
+          case "$GITHUB_EVENT_NAME" in
+            workflow_dispatch) cabal upload --token="$HACKAGE_TOKEN" "$TARBALL" ;;
+            release) cabal upload --publish --token="$HACKAGE_TOKEN" "$TARBALL" ;;
+          esac

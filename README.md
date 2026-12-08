@@ -31,3 +31,21 @@ To use the library in your own Cabal project, add `fuzzySets` to the
 
 See the [Haddock tutorial](https://hackage.haskell.org/package/fuzzySets/docs/Fuzzy-Tutorial.html)
 for examples of set operations, relation composition, and fuzzy control.
+
+## Releasing
+
+1. Update the version in `fuzzySets.cabal` and add a changelog entry in
+   `CHANGELOG.md`. Merge those changes into `main`.
+2. After CI tests the source tarball, it creates a draft GitHub release for the
+   new version and attaches the tested archive.
+3. Before publishing your first release, set the `HACKAGE_TOKEN` repository
+   secret to a Hackage API token with permission to upload `fuzzySets`.
+4. Review the draft and publish it on GitHub. The Hackage workflow uploads the
+   attached tarball for regular releases. GitHub prereleases skip the upload.
+
+### Testing with a Hackage candidate
+
+Once the workflow is on the default branch and `HACKAGE_TOKEN` is set, open
+**Actions → Publish to Hackage → Run workflow** and select the branch with the
+next version in `fuzzySets.cabal`. The manual run tests the unpacked tarball and
+uploads it as a Hackage candidate for review.
