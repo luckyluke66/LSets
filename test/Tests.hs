@@ -10,6 +10,8 @@ import Fuzzy.Sets.CardinalityTest
 import Fuzzy.Sets.PropertiesTest 
 import Fuzzy.Sets.MembershipFunctionsTest
 import Fuzzy.Relations.LRelationTest
+import Fuzzy.Relations.BinaryRelationTest
+import Fuzzy.Relations.TernaryRelationTest
 import Fuzzy.Relations.PropertiesTest
 import Fuzzy.Control.DefuzzificationTest
 
@@ -25,6 +27,8 @@ main = defaultMain $ testGroup "All Tests" [
     membershipFunctionsTests,
     propertiesTests,
     lrelationTests,
+    binaryRelationTests,
+    ternaryRelationTests,
     relPropertiesTests,
     defuzzificationTests,
     cardinalityTests

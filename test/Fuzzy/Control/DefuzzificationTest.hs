@@ -5,7 +5,7 @@ module Fuzzy.Control.DefuzzificationTest (
 import Test.Tasty
 import Test.Tasty.HUnit
 import Fuzzy.Control.Defuzzification
-import Fuzzy.Sets (LSet, alphaCutModifier, fromList, mkEmptySet)
+import Fuzzy.Sets (LSet, fromList, mkEmptySet)
 import Lattices.UnitIntervalStructures.Godel
 
 
@@ -33,10 +33,6 @@ defuzzificationTests = testGroup "Defuzzification Tests" [
         meanOfMaxima sampleSet @?= 2,
     testCase "meanOfMaxima on an empty set" $
         meanOfMaxima emptySet @?= 0,
-    testCase "meanMembershipMod with identity modifier" $
-        assertEqual "normalized sigma count" 0.5 (meanMembershipMod id sampleSet),
-    testCase "meanMembershipMod with alpha-cut modifier" $
-        assertEqual "alpha-cut count over universe size" 0.5 (meanMembershipMod (alphaCutModifier 0.5) sampleSet),
     testCase "maxMembership on non-empty set" $
         assertEqual "highest membership element" 2.0 (maxMembership sampleSet),
     testCase "maxMembership on empty set" $

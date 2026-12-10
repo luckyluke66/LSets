@@ -51,6 +51,8 @@ library
         Fuzzy.Relations.MembershipFunctions
         Fuzzy.Relations.RelationComposition
         Fuzzy.Relations.Properties
+        Fuzzy.Relations.BinaryRelation
+        Fuzzy.Relations.TernaryRelation
         Lattices.ResiduatedLattice
         Lattices
         Lattices.UnitInterval
@@ -96,4 +98,6 @@ test-suite test
         Fuzzy.Sets.PropertiesTest
         Fuzzy.Relations.LRelationTest
         Fuzzy.Relations.PropertiesTest
+        Fuzzy.Relations.BinaryRelationTest
+        Fuzzy.Relations.TernaryRelationTest
         Fuzzy.Control.DefuzzificationTest
