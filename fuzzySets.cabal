@@ -3,6 +3,7 @@ name:               fuzzySets
 version:            1.1.1
 category:           Math
 license:            BSD-3-Clause
+license-file:       LICENSE
 author:             Lukas Balog <lukasbalog66@gmail.com>
 maintainer:         Lukas Balog <lukasbalog66@gmail.com>
 homepage:           https://github.com/luckyluke66/L-Sets
@@ -19,7 +20,9 @@ description:
     If you are new to the library, the "Fuzzy.Tutorial" module is the best
     place to start before diving into the reference documentation.
 
-extra-doc-files: CHANGELOG.md
+extra-doc-files:
+    README.md
+    CHANGELOG.md
 
 source-repository head
     type:           git

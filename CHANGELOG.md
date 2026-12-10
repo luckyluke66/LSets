@@ -1,5 +1,16 @@
 # Revision history for fuzzySets
 
+## Unreleased
+
+* Include the README and BSD-3-Clause license in the source distribution.
+* Give L-sets a duplicate-free universe in first-occurrence order. Membership outside the universe now returns the lattice bottom, including for function-backed sets and elements removed by `filterU`. To evaluate a membership curve outside the universe, call the original function directly.
+* `fromFunction` and the constructor-style `LSet` pattern now require `Eq` for universe elements.
+* Add `fromListChecked` to reject duplicate elements, plus `setTnormChecked` and `setResiduumChecked` to reject different universes.
+
+## 1.1.1 -- 2026-12-08
+
+* Added a README quick start and automated source distribution testing and release workflows.
+
 ## 1.0.0 -- 2025-04-17
 
 * First version.

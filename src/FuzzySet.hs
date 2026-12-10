@@ -1,7 +1,27 @@
 {-# LANGUAGE FunctionalDependencies #-}
 
 -- | Core type class and set operations shared by fuzzy sets and fuzzy relations.
-module FuzzySet where
+module FuzzySet (
+    FuzzySet(..),
+    mkEmptySet,
+    mkSingletonSet,
+    mkUniversalSet,
+    alphaCut,
+    union,
+    unions,
+    intersection,
+    intersections,
+    complement,
+    setTnorm,
+    setTnormChecked,
+    setResiduum,
+    setResiduumChecked,
+    UniverseMismatch(..),
+    mapMembership,
+    filterMembership,
+    mapU,
+    filterU
+) where
 
 import Lattices.ResiduatedLattice
 import Lattices.UnitIntervalStructures.Lukasiewicz
@@ -137,7 +157,8 @@ complement set = mkFuzzySet (negation . f)  (universe set)
     where f = member set
 
 
-{- | Apply a t-norm operation over two fuzzy sets. Both sets should be defined on the same 'universe'.
+{- | Apply a t-norm operation over two fuzzy sets on the left operand's universe.
+Use 'setTnormChecked' to require both universes to contain the same elements.
 
 ==== __Examples__
 
@@ -153,7 +174,8 @@ setTnorm set1 set2 = mkFuzzySet (\x -> f x `tnorm` g x) u
           u = universe set1
 
 
-{- | Apply a residuum operation over two fuzzy sets. Both sets should be defined on the same 'universe'.
+{- | Apply a residuum operation over two fuzzy sets on the left operand's universe.
+Use 'setResiduumChecked' to require both universes to contain the same elements.
 
 ==== __Examples__
 
@@ -168,6 +190,29 @@ setResiduum set1 set2 = mkFuzzySet (\x -> f x --> g x) u
           g = member set2
           u = universe set1
 
+-- | The operands have different universe elements.
+data UniverseMismatch = UniverseMismatch
+    deriving (Eq, Show)
+
+-- | Apply 'setTnorm' after checking that the universes contain the same elements.
+-- The result follows the left operand's universe order.
+setTnormChecked :: FuzzySet set a l => set -> set -> Either UniverseMismatch set
+setTnormChecked = withSameUniverse setTnorm
+
+-- | Apply 'setResiduum' after checking that the universes contain the same elements.
+-- The result follows the left operand's universe order.
+setResiduumChecked :: FuzzySet set a l => set -> set -> Either UniverseMismatch set
+setResiduumChecked = withSameUniverse setResiduum
+
+withSameUniverse :: FuzzySet set a l => (set -> set -> set) -> set -> set -> Either UniverseMismatch set
+withSameUniverse operation left right
+    | all (`elem` rightUniverse) leftUniverse
+        && all (`elem` leftUniverse) rightUniverse = Right (operation left right)
+    | otherwise = Left UniverseMismatch
+    where
+        leftUniverse = universe left
+        rightUniverse = universe right
+
 
 {- | Modify the membership function of a fuzzy set by applying another function to its elements.
 
@@ -176,7 +221,7 @@ setResiduum set1 set2 = mkFuzzySet (\x -> f x --> g x) u
 >>> let set = fromList [(1, 0.2), (2, 0.7)] :: LSet Int UILukasiewicz
 >>> let modifiedSet = mapMembership set (\x -> x + 1)
 >>> toList modifiedSet
-[(1,0.0),(2,0.0)]
+[(1,0.7),(2,0.0)]
 -}
 mapMembership :: (FuzzySet set a l) => set -> (a -> a) -> set
 mapMembership set g = mkFuzzySet (f . g) u
