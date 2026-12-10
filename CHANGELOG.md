@@ -6,6 +6,7 @@
 * Give L-sets a duplicate-free universe in first-occurrence order. Membership outside the universe now returns the lattice bottom, including for function-backed sets and elements removed by `filterU`. To evaluate a membership curve outside the universe, call the original function directly.
 * `fromFunction` and the constructor-style `LSet` pattern now require `Eq` for universe elements.
 * Add `fromListChecked` to reject duplicate elements, plus `setTnormChecked` and `setResiduumChecked` to reject different universes.
+* Add checked membership-degree constructors for the unit interval and all three built-in lattices. They reject NaN, infinities, and finite values outside `[0, 1]`.
 
 ## 1.1.1 -- 2026-12-08
 

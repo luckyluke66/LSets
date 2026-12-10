@@ -16,6 +16,7 @@ import Fuzzy.Control.DefuzzificationTest
 -- Run all tests
 main :: IO ()
 main = defaultMain $ testGroup "All Tests" [
+    checkedDegreeTests,
     godelTests,
     lukasiewiczTests,
     productTests,

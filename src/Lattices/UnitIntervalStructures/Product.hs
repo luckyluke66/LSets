@@ -5,6 +5,7 @@ module Lattices.UnitIntervalStructures.Product(
     UIProduct(UIProduct),
     BoundedLattice(..),
     mkProductUnitInterval,
+    mkProductUnitIntervalChecked,
     fromProductUnitInterval
 ) where
 
@@ -35,6 +36,10 @@ instance Show UIProduct where
 -- | Smart constructor for product truth values.
 mkProductUnitInterval :: Double -> UIProduct
 mkProductUnitInterval x = UIProduct $ mkUnitInterval x
+
+-- | Validate a finite degree in @[0, 1]@ using 'mkUnitIntervalChecked'.
+mkProductUnitIntervalChecked :: Double -> Either UnitIntervalError UIProduct
+mkProductUnitIntervalChecked x = UIProduct <$> mkUnitIntervalChecked x
 
 -- | Extract the underlying 'Double' value.
 fromProductUnitInterval :: UIProduct -> Double

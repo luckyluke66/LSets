@@ -62,6 +62,17 @@
 --
 -- If a result surprises you, the lattice is often the reason.
 --
+-- For degrees read from external data, use a checked constructor such as
+-- 'Lattices.UnitIntervalStructures.Lukasiewicz.mkLukasiewiczUnitIntervalChecked'.
+-- Both endpoints are valid. Finite values outside the interval return
+-- @Left DegreeOutOfRange@, and NaN or either infinity returns
+-- @Left NonFiniteDegree@.
+--
+-- >>> mkLukasiewiczUnitIntervalChecked 0.75
+-- Right 0.75
+-- >>> mkLukasiewiczUnitIntervalChecked 1.25
+-- Left DegreeOutOfRange
+--
 -- == Building fuzzy sets
 --
 -- The simplest constructor is 'fromList'. It stores an explicit universe and a
