@@ -20,11 +20,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: haskell-actions/setup@v2
+        id: setup
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: '3.14.2.0'
+          cabal-update: 'false'
 
-      - run: cabal update
+      - name: Cache compiled Cabal dependencies
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.setup.outputs.cabal-store }}
+          key: ${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-cabal-3.14.2.0-${{ hashFiles('fuzzySets.cabal', 'cabal.project*') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-ghc-${{ matrix.ghc }}-cabal-3.14.2.0-
+
+      - name: Update the Hackage index
+        run: cabal update
       - run: cabal check
 
       - name: Test the source distribution
@@ -36,7 +47,6 @@ jobs:
           unpack_dir=$(mktemp -d)
           tar -xzf "${archives[0]}" -C "$unpack_dir"
           cd "$unpack_dir"/fuzzySets-*
-          cabal build lib:fuzzySets
           cabal test --test-show-details=direct
           cabal haddock lib:fuzzySets
 
