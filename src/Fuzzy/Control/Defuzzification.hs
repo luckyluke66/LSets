@@ -1,5 +1,11 @@
 -- | Defuzzification operators for fuzzy sets over numeric universes.
-module Fuzzy.Control.Defuzzification where
+module Fuzzy.Control.Defuzzification (
+    centerOfGravity,
+    centerOfGravityMod,
+    centerOfMaxima,
+    meanOfMaxima,
+    maxMembership
+) where
 
 import Fuzzy.Sets.LSet (LSet, toList)
 import Fuzzy.Sets.Cardinality
@@ -30,25 +36,22 @@ centerOfGravityMod c set = if card == 0 then 0 else numer / card
 -- Returns the midpoint between the smallest and largest universe elements
 -- with maximal membership, or 0 for an empty universe.
 centerOfMaxima :: ResiduatedLattice l => LSet Double l -> Double
-centerOfMaxima set
-    | null pairs = 0
-    | otherwise = (maximum maxima + minimum maxima) / 2
+centerOfMaxima set = case maximaValues set of
+    [] -> 0
+    maxima -> (maximum maxima + minimum maxima) / 2
+
+-- | Average the universe elements with maximal membership.
+-- Returns 0 for an empty universe.
+meanOfMaxima :: ResiduatedLattice l => LSet Double l -> Double
+meanOfMaxima set = case maximaValues set of
+    [] -> 0
+    maxima -> sum maxima / fromIntegral (length maxima)
+
+maximaValues :: ResiduatedLattice l => LSet Double l -> [Double]
+maximaValues set = [x | (x, degree) <- pairs, degree == peak]
     where
         pairs = toList set
         peak = maximum (map snd pairs)
-        maxima = [x | (x, degree) <- pairs, degree == peak]
-
-
--- | Mean of maxima with a modifier function.
---
--- Uses 'sigmaCountMod' for total modified membership and normalizes by universe size.
--- Returns 0 for empty universes.
-meanOfMaximaMod :: ResiduatedLattice l => (l -> l) -> LSet Double l -> Double
-meanOfMaximaMod c set = if sizeUniverse == 0 then 0 else card / sizeUniverse
-    where
-        card = sigmaCountMod c set
-        sizeUniverse = fromIntegral $ universeCardinality set
-
 
 -- | Return the universe element with maximal membership degree.
 --

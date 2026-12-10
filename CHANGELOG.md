@@ -7,6 +7,8 @@
 * `fromFunction` and the constructor-style `LSet` pattern now require `Eq` for universe elements.
 * Add `fromListChecked` to reject duplicate elements, plus `setTnormChecked` and `setResiduumChecked` to reject different universes.
 * Add checked membership-degree constructors for the unit interval and all three built-in lattices. They reject NaN, infinities, and finite values outside `[0, 1]`.
+* Re-export core set operations from `Fuzzy.Sets`.
+* Add `meanOfMaxima` to average the universe values at peak membership. Rename the average modified membership calculation to `meanMembershipMod` and retain `meanOfMaximaMod` as a deprecated alias.
 
 ## 1.1.1 -- 2026-12-08
 
