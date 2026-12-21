@@ -1,4 +1,5 @@
 module UnitIntervalStructuresTest (
+    checkedDegreeTests,
     godelTests,
     lukasiewiczTests,
     productTests,
@@ -14,6 +15,20 @@ import Lattices.UnitIntervalStructures.Product
 import Lattices.ResiduatedLattice
 import Lattices.UnitInterval
 
+checkedDegreeTests :: TestTree
+checkedDegreeTests = testGroup "Checked membership degrees"
+    [ check "UnitInterval" (\(UnitInterval x) -> x) mkUnitIntervalChecked
+    , check "Godel" fromGodelUnitInterval mkGodelUnitIntervalChecked
+    , check "Lukasiewicz" fromLukasiewiczUnitInterval mkLukasiewiczUnitIntervalChecked
+    , check "Product" fromProductUnitInterval mkProductUnitIntervalChecked
+    ]
+    where
+        check :: String -> (a -> Double) -> (Double -> Either UnitIntervalError a) -> TestTree
+        check name unwrap construct = testCase name $ do
+            let validate = fmap unwrap . construct
+            map validate [0, 0.4, 1] @?= map Right [0, 0.4, 1]
+            map validate [-0.1, 1.1] @?= replicate 2 (Left DegreeOutOfRange)
+            map validate [0 / 0, 1 / 0, -1 / 0] @?= replicate 3 (Left NonFiniteDegree)
 
 godelTests :: TestTree
 godelTests = testGroup "Godel Tests" [

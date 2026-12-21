@@ -62,6 +62,17 @@
 --
 -- If a result surprises you, the lattice is often the reason.
 --
+-- For degrees read from external data, use a checked constructor such as
+-- 'Lattices.UnitIntervalStructures.Lukasiewicz.mkLukasiewiczUnitIntervalChecked'.
+-- Both endpoints are valid. Finite values outside the interval return
+-- @Left DegreeOutOfRange@, and NaN or either infinity returns
+-- @Left NonFiniteDegree@.
+--
+-- >>> mkLukasiewiczUnitIntervalChecked 0.75
+-- Right 0.75
+-- >>> mkLukasiewiczUnitIntervalChecked 1.25
+-- Left DegreeOutOfRange
+--
 -- == Building fuzzy sets
 --
 -- The simplest constructor is 'fromList'. It stores an explicit universe and a
@@ -83,6 +94,10 @@
 --
 -- The explicit universe is important. Operations such as 'toList', 'alphaCut',
 -- cardinality measures, and defuzzification work over the stored universe.
+-- Repeated elements count once and keep their first position. For 'fromList',
+-- the first occurrence also supplies the membership degree. Use
+-- 'Fuzzy.Sets.LSet.fromListChecked' to reject repeated elements.
+-- 'FuzzySet.member' returns the lattice bottom outside the universe.
 --
 -- == Set operations and what they mean
 --
@@ -293,6 +308,7 @@
 -- === Step 3: Inference
 --
 -- Given a crisp input, we evaluate all rules and aggregate their outputs:
+-- Each antecedent evaluates to the lattice bottom for inputs outside its universe.
 --
 -- >>> let temp = 10
 -- >>> let result = infer rules temp

@@ -16,8 +16,7 @@ Paste these lines into GHCi to define a fuzzy set and keep the elements with
 membership at least `0.5`:
 
 ```haskell
-import FuzzySet (alphaCut)
-import Fuzzy.Sets.LSet (LSet, fromList)
+import Fuzzy.Sets (LSet, alphaCut, fromList)
 import Lattices.UnitIntervalStructures.Lukasiewicz (UILukasiewicz)
 
 let warm = fromList [(18, 0.1), (22, 0.6), (26, 1.0)] :: LSet Int UILukasiewicz

@@ -1,5 +1,21 @@
 # Revision history for fuzzySets
 
+## Unreleased
+
+* Include the README and BSD-3-Clause license in the source distribution.
+* Give L-sets a duplicate-free universe in first-occurrence order. Membership outside the universe now returns the lattice bottom, including for function-backed sets and elements removed by `filterU`. To evaluate a membership curve outside the universe, call the original function directly.
+* `fromFunction` and the constructor-style `LSet` pattern now require `Eq` for universe elements.
+* Add `fromListChecked` to reject duplicate elements, plus `setTnormChecked` and `setResiduumChecked` to reject different universes.
+* Add checked membership-degree constructors for the unit interval and all three built-in lattices. They reject NaN, infinities, and finite values outside `[0, 1]`.
+* Re-export core set operations from `Fuzzy.Sets`.
+* Add `meanOfMaxima` to average the universe values at peak membership.
+* Add `BinaryRelation` for fuzzy relations between different types, with generic fuzzy-set operations and typed composition.
+* Add `TernaryRelation` with three typed domains, generic fuzzy-set operations, and middle-axis projection to a binary relation.
+
+## 1.1.1 -- 2026-12-08
+
+* Added a README quick start and automated source distribution testing and release workflows.
+
 ## 1.0.0 -- 2025-04-17
 
 * First version.

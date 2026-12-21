@@ -6,6 +6,7 @@ module Lattices.UnitIntervalStructures.Godel(
     UIGodel(UIGodel),
     BoundedLattice(..),
     mkGodelUnitInterval,
+    mkGodelUnitIntervalChecked,
     fromGodelUnitInterval
 ) where
 
@@ -35,6 +36,10 @@ instance Show UIGodel where
 -- | Smart constructor for Godel truth values.
 mkGodelUnitInterval :: Double -> UIGodel
 mkGodelUnitInterval x = UIGodel $ mkUnitInterval x
+
+-- | Validate a finite degree in @[0, 1]@ using 'mkUnitIntervalChecked'.
+mkGodelUnitIntervalChecked :: Double -> Either UnitIntervalError UIGodel
+mkGodelUnitIntervalChecked x = UIGodel <$> mkUnitIntervalChecked x
 
 -- | Extract the underlying 'Double' value.
 fromGodelUnitInterval :: UIGodel -> Double

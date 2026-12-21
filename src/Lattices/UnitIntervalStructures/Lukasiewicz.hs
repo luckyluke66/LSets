@@ -5,6 +5,7 @@ module Lattices.UnitIntervalStructures.Lukasiewicz(
     UILukasiewicz(UILukasiewicz),
     BoundedLattice(..),
     mkLukasiewiczUnitInterval,
+    mkLukasiewiczUnitIntervalChecked,
     fromLukasiewiczUnitInterval
 ) where
 
@@ -33,6 +34,10 @@ instance Show UILukasiewicz where
 -- | Smart constructor for Lukasiewicz truth values.
 mkLukasiewiczUnitInterval :: Double -> UILukasiewicz
 mkLukasiewiczUnitInterval x = UILukasiewicz $ mkUnitInterval x
+
+-- | Validate a finite degree in @[0, 1]@ using 'mkUnitIntervalChecked'.
+mkLukasiewiczUnitIntervalChecked :: Double -> Either UnitIntervalError UILukasiewicz
+mkLukasiewiczUnitIntervalChecked x = UILukasiewicz <$> mkUnitIntervalChecked x
 
 -- | Extract the underlying 'Double' value.
 fromLukasiewiczUnitInterval :: UILukasiewicz -> Double
